@@ -1,0 +1,489 @@
+-- 👑 Made by Johan | Blackhole GUI
+-- Key: Military_backup_antizepeto
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local CorrectKey = "Military_backup_antizepeto"
+local KeyVerified = false
+
+-- ==================== KEY SYSTEM ====================
+local function loadMainGUI()
+    -- AntiSit
+    local antiSitConnections = {}
+
+    local function preventSitting(humanoid)
+        if humanoid then
+            humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+            local sitConnection = humanoid.StateChanged:Connect(function(_, newState)
+                if newState == Enum.HumanoidStateType.Seated then
+                    humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+                end
+            end)
+            table.insert(antiSitConnections, sitConnection)
+        end
+    end
+
+    local function enableAntiSit()
+        local function onCharacterAdded(character)
+            local humanoid = character:WaitForChild("Humanoid")
+            preventSitting(humanoid)
+        end
+        local charConn = LocalPlayer.CharacterAdded:Connect(onCharacterAdded)
+        table.insert(antiSitConnections, charConn)
+        if LocalPlayer.Character then
+            onCharacterAdded(LocalPlayer.Character)
+        end
+        local hbConn = RunService.Heartbeat:Connect(function()
+            local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+            end
+        end)
+        table.insert(antiSitConnections, hbConn)
+    end
+
+    local function disableAntiSit()
+        for _, connection in ipairs(antiSitConnections) do
+            connection:Disconnect()
+        end
+        antiSitConnections = {}
+        local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+        end
+    end
+
+    -- Network
+    local Folder = Instance.new("Folder", Workspace)
+    local Part = Instance.new("Part", Folder)
+    local Attachment1 = Instance.new("Attachment", Part)
+    Part.Anchored = true
+    Part.CanCollide = false
+    Part.Transparency = 1
+
+    if not getgenv().Network then
+        getgenv().Network = {
+            BaseParts = {},
+            Velocity = Vector3.new(14.46262424, 14.46262424, 14.46262424)
+        }
+        Network.RetainPart = function(p)
+            if p:IsA("BasePart") and p:IsDescendantOf(Workspace) then
+                table.insert(Network.BaseParts, p)
+                p.CustomPhysicalProperties = PhysicalProperties.new(0, 0, 0, 0, 0)
+                p.CanCollide = false
+            end
+        end
+        local function EnablePartControl()
+            LocalPlayer.ReplicationFocus = Workspace
+            RunService.Heartbeat:Connect(function()
+                sethiddenproperty(LocalPlayer, "SimulationRadius", math.huge)
+                for _, p in pairs(Network.BaseParts) do
+                    if p:IsDescendantOf(Workspace) then
+                        p.Velocity = Network.Velocity
+                    end
+                end
+            end)
+        end
+        EnablePartControl()
+    end
+
+    local function ForcePart(v)
+        if v:IsA("BasePart") and not v.Anchored and not v.Parent:FindFirstChildOfClass("Humanoid") and not v.Parent:FindFirstChild("Head") and v.Name ~= "Handle" then
+            for _, x in ipairs(v:GetChildren()) do
+                if x:IsA("BodyMover") or x:IsA("RocketPropulsion") then
+                    x:Destroy()
+                end
+            end
+            if v:FindFirstChild("Attachment") then v:FindFirstChild("Attachment"):Destroy() end
+            if v:FindFirstChild("AlignPosition") then v:FindFirstChild("AlignPosition"):Destroy() end
+            if v:FindFirstChild("Torque") then v:FindFirstChild("Torque"):Destroy() end
+            v.CanCollide = false
+            local Torque = Instance.new("Torque", v)
+            Torque.Torque = Vector3.new(100000, 100000, 100000)
+            local AlignPosition = Instance.new("AlignPosition", v)
+            local Attachment2 = Instance.new("Attachment", v)
+            Torque.Attachment0 = Attachment2
+            AlignPosition.MaxForce = math.huge
+            AlignPosition.MaxVelocity = math.huge
+            AlignPosition.Responsiveness = 200
+            AlignPosition.Attachment0 = Attachment2
+            AlignPosition.Attachment1 = Attachment1
+        end
+    end
+
+    local function getTarget(input)
+        local lowerInput = string.lower(input)
+        for _, p in pairs(Players:GetPlayers()) do
+            if string.find(string.lower(p.Name), lowerInput) or string.find(string.lower(p.DisplayName), lowerInput) then
+                return p
+            end
+        end
+        return nil
+    end
+
+    -- Door Fling Setup
+    local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local HRP = Character:WaitForChild("HumanoidRootPart")
+
+    local BlackHole = Instance.new("Part")
+    BlackHole.Size = Vector3.new(100000, 100000, 100000)
+    BlackHole.Transparency = 1
+    BlackHole.Anchored = true
+    BlackHole.CanCollide = false
+    BlackHole.Name = "BlackHoleTarget"
+    BlackHole.Parent = Workspace
+
+    local baseAttachment = Instance.new("Attachment")
+    baseAttachment.Name = "Luscaa_BlackHoleAttachment"
+    baseAttachment.Parent = BlackHole
+
+    RunService.Heartbeat:Connect(function()
+        BlackHole.CFrame = HRP.CFrame
+    end)
+
+    local ControlledDoors = {}
+
+    local function SetupPart(part)
+        if not part:IsA("BasePart") or part.Anchored or not string.find(part.Name, "Door") then return end
+        if part:FindFirstChild("Luscaa_Attached") then return end
+        part.CanCollide = false
+        for _, obj in ipairs(part:GetChildren()) do
+            if obj:IsA("AlignPosition") or obj:IsA("Torque") or obj:IsA("Attachment") then
+                obj:Destroy()
+            end
+        end
+        local marker = Instance.new("BoolValue", part)
+        marker.Name = "Luscaa_Attached"
+        local a1 = Instance.new("Attachment", part)
+        local align = Instance.new("AlignPosition", part)
+        align.Attachment0 = a1
+        align.Attachment1 = baseAttachment
+        align.MaxForce = 1e20
+        align.MaxVelocity = math.huge
+        align.Responsiveness = 99999
+        local torque = Instance.new("Torque", part)
+        torque.Attachment0 = a1
+        torque.RelativeTo = Enum.ActuatorRelativeTo.World
+        torque.Torque = Vector3.new(
+            math.random(-10e5, 10e5) * 10000,
+            math.random(-10e5, 10e5) * 10000,
+            math.random(-10e5, 10e5) * 10000
+        )
+        table.insert(ControlledDoors, {Part = part, Align = align})
+    end
+
+    for _, obj in ipairs(Workspace:GetDescendants()) do
+        SetupPart(obj)
+    end
+
+    Workspace.DescendantAdded:Connect(SetupPart)
+
+    local function FlingPlayer(player)
+        local char = player.Character
+        if not char then return end
+        local targetHRP = char:FindFirstChild("HumanoidRootPart")
+        if not targetHRP then return end
+        local targetAttachment = targetHRP:FindFirstChild("SHNMAX_TargetAttachment") or Instance.new("Attachment", targetHRP)
+        targetAttachment.Name = "SHNMAX_TargetAttachment"
+
+        for _, data in ipairs(ControlledDoors) do
+            if data.Align then
+                data.Align.Attachment1 = targetAttachment
+            end
+        end
+
+        local start = tick()
+        while tick() - start < 5 do
+            if targetHRP.Velocity.Magnitude >= 20 then break end
+            RunService.Heartbeat:Wait()
+        end
+
+        for _, data in ipairs(ControlledDoors) do
+            if data.Align then
+                data.Align.Attachment1 = baseAttachment
+            end
+        end
+    end
+
+    -- Touch tap to fling (mobile)
+    UserInputService.TouchTap:Connect(function(touchPositions, processed)
+        if processed then return end
+        local pos = touchPositions[1]
+        local camera = Workspace.CurrentCamera
+        local unitRay = camera:ScreenPointToRay(pos.X, pos.Y)
+        local raycast = Workspace:Raycast(unitRay.Origin, unitRay.Direction * 1000)
+        if raycast and raycast.Instance then
+            local player = Players:GetPlayerFromCharacter(raycast.Instance:FindFirstAncestorOfClass("Model"))
+            if player and player ~= LocalPlayer then
+                FlingPlayer(player)
+            end
+        end
+    end)
+
+    -- Blackhole toggle
+    local blackHoleActive = false
+    local DescendantAddedConnection
+    local targetPlayer = nil
+    local targetHumanoidRootPart = nil
+
+    local function toggleBlackHole(state)
+        blackHoleActive = state
+        if blackHoleActive then
+            enableAntiSit()
+            for _, v in ipairs(Workspace:GetDescendants()) do ForcePart(v) end
+            DescendantAddedConnection = Workspace.DescendantAdded:Connect(function(v)
+                if blackHoleActive then ForcePart(v) end
+            end)
+            spawn(function()
+                while blackHoleActive and RunService.RenderStepped:Wait() do
+                    if targetHumanoidRootPart then
+                        Attachment1.WorldCFrame = targetHumanoidRootPart.CFrame
+                    end
+                end
+            end)
+        else
+            disableAntiSit()
+            if DescendantAddedConnection then
+                DescendantAddedConnection:Disconnect()
+            end
+            Attachment1.WorldCFrame = CFrame.new(0, -9999, 0)
+            for _, v in ipairs(Workspace:GetDescendants()) do
+                if v:IsA("AlignPosition") or v:IsA("Torque") then
+                    pcall(function() v:Destroy() end)
+                end
+            end
+        end
+    end
+
+    -- ==================== GUI ====================
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "BlackholeGUI"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.Parent = LocalPlayer.PlayerGui
+
+    local Main = Instance.new("Frame")
+    Main.Size = UDim2.new(0, 260, 0, 190)
+    Main.Position = UDim2.new(0.5, -130, 0.5, -95)
+    Main.BackgroundColor3 = Color3.fromRGB(10, 10, 18)
+    Main.BorderSizePixel = 0
+    Main.Active = true
+    Main.Draggable = true
+    Main.Parent = ScreenGui
+    Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+
+    local TopBar = Instance.new("Frame")
+    TopBar.Size = UDim2.new(1, 0, 0, 2)
+    TopBar.BackgroundColor3 = Color3.fromRGB(200, 168, 75)
+    TopBar.Parent = Main
+
+    local Header = Instance.new("Frame")
+    Header.Size = UDim2.new(1, 0, 0, 32)
+    Header.Position = UDim2.new(0, 0, 0, 2)
+    Header.BackgroundColor3 = Color3.fromRGB(14, 14, 22)
+    Header.Parent = Main
+
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, -10, 1, 0)
+    Title.Position = UDim2.new(0, 10, 0, 0)
+    Title.BackgroundTransparency = 1
+    Title.Text = "🌀 BLACKHOLE HUB"
+    Title.TextColor3 = Color3.fromRGB(200, 168, 75)
+    Title.TextSize = 12
+    Title.Font = Enum.Font.GothamBold
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+    Title.Parent = Header
+
+    local Credit = Instance.new("TextLabel")
+    Credit.Size = UDim2.new(1, -10, 0, 16)
+    Credit.Position = UDim2.new(0, 0, 0, 36)
+    Credit.BackgroundTransparency = 1
+    Credit.Text = "👑 Made by Johan"
+    Credit.TextColor3 = Color3.fromRGB(200, 168, 75)
+    Credit.TextSize = 10
+    Credit.Font = Enum.Font.GothamBold
+    Credit.TextXAlignment = Enum.TextXAlignment.Right
+    Credit.Parent = Main
+
+    local SearchLabel = Instance.new("TextLabel")
+    SearchLabel.Size = UDim2.new(1, -20, 0, 14)
+    SearchLabel.Position = UDim2.new(0, 10, 0, 54)
+    SearchLabel.BackgroundTransparency = 1
+    SearchLabel.Text = "SEARCH PLAYER"
+    SearchLabel.TextColor3 = Color3.fromRGB(80, 80, 100)
+    SearchLabel.TextSize = 9
+    SearchLabel.Font = Enum.Font.GothamBold
+    SearchLabel.TextXAlignment = Enum.TextXAlignment.Left
+    SearchLabel.Parent = Main
+
+    local SearchBox = Instance.new("TextBox")
+    SearchBox.Size = UDim2.new(1, -20, 0, 28)
+    SearchBox.Position = UDim2.new(0, 10, 0, 68)
+    SearchBox.BackgroundColor3 = Color3.fromRGB(8, 8, 14)
+    SearchBox.PlaceholderText = "Type username or nickname..."
+    SearchBox.Text = ""
+    SearchBox.TextColor3 = Color3.fromRGB(220, 210, 170)
+    SearchBox.TextSize = 11
+    SearchBox.Font = Enum.Font.Gotham
+    SearchBox.Parent = Main
+    Instance.new("UICorner", SearchBox).CornerRadius = UDim.new(0, 6)
+
+    local RadiusLabel = Instance.new("TextLabel")
+    RadiusLabel.Size = UDim2.new(1, -20, 0, 14)
+    RadiusLabel.Position = UDim2.new(0, 10, 0, 100)
+    RadiusLabel.BackgroundTransparency = 1
+    RadiusLabel.Text = "RADIUS: 10"
+    RadiusLabel.TextColor3 = Color3.fromRGB(80, 80, 100)
+    RadiusLabel.TextSize = 9
+    RadiusLabel.Font = Enum.Font.GothamBold
+    RadiusLabel.TextXAlignment = Enum.TextXAlignment.Left
+    RadiusLabel.Parent = Main
+
+    local RadiusBox = Instance.new("TextBox")
+    RadiusBox.Size = UDim2.new(1, -20, 0, 24)
+    RadiusBox.Position = UDim2.new(0, 10, 0, 114)
+    RadiusBox.BackgroundColor3 = Color3.fromRGB(8, 8, 14)
+    RadiusBox.PlaceholderText = "Enter radius (1–130)..."
+    RadiusBox.Text = "10"
+    RadiusBox.TextColor3 = Color3.fromRGB(220, 210, 170)
+    RadiusBox.TextSize = 11
+    RadiusBox.Font = Enum.Font.Gotham
+    RadiusBox.Parent = Main
+    Instance.new("UICorner", RadiusBox).CornerRadius = UDim.new(0, 6)
+
+    local BHBtn = Instance.new("TextButton")
+    BHBtn.Size = UDim2.new(0.5, -14, 0, 30)
+    BHBtn.Position = UDim2.new(0, 10, 0, 148)
+    BHBtn.BackgroundColor3 = Color3.fromRGB(22, 18, 5)
+    BHBtn.Text = "🌀 BLACKHOLE"
+    BHBtn.TextColor3 = Color3.fromRGB(200, 168, 75)
+    BHBtn.TextSize = 10
+    BHBtn.Font = Enum.Font.GothamBold
+    BHBtn.Parent = Main
+    Instance.new("UICorner", BHBtn).CornerRadius = UDim.new(0, 7)
+
+    local StopBtn = Instance.new("TextButton")
+    StopBtn.Size = UDim2.new(0.5, -14, 0, 30)
+    StopBtn.Position = UDim2.new(0.5, 4, 0, 148)
+    StopBtn.BackgroundColor3 = Color3.fromRGB(22, 8, 8)
+    StopBtn.Text = "X  STOP"
+    StopBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+    StopBtn.TextSize = 11
+    StopBtn.Font = Enum.Font.GothamBold
+    StopBtn.Parent = Main
+    Instance.new("UICorner", StopBtn).CornerRadius = UDim.new(0, 7)
+
+    -- Hide/Show with RightControl
+    local mainVisible = true
+    UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if input.KeyCode == Enum.KeyCode.RightControl and not gameProcessed then
+            mainVisible = not mainVisible
+            Main.Visible = mainVisible
+        end
+    end)
+
+    -- Button Logic
+    SearchBox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            local found = getTarget(SearchBox.Text)
+            if found then
+                targetPlayer = found
+                SearchBox.Text = found.Name
+            end
+        end
+    end)
+
+    BHBtn.MouseButton1Click:Connect(function()
+        if blackHoleActive then return end
+        local input = SearchBox.Text
+        if input == "" then return end
+        targetPlayer = getTarget(input)
+        if not targetPlayer then return end
+        local char = targetPlayer.Character or targetPlayer.CharacterAdded:Wait()
+        targetHumanoidRootPart = char:WaitForChild("HumanoidRootPart")
+        toggleBlackHole(true)
+        BHBtn.TextColor3 = Color3.fromRGB(100, 80, 20)
+    end)
+
+    StopBtn.MouseButton1Click:Connect(function()
+        toggleBlackHole(false)
+        targetPlayer = nil
+        targetHumanoidRootPart = nil
+        BHBtn.TextColor3 = Color3.fromRGB(200, 168, 75)
+    end)
+end
+
+-- ==================== START KEY SYSTEM ====================
+local function ShowKeySystem()
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "BlackholeKeySystem"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.Parent = LocalPlayer.PlayerGui
+
+    local KeyFrame = Instance.new("Frame")
+    KeyFrame.Size = UDim2.new(0, 320, 0, 180)
+    KeyFrame.Position = UDim2.new(0.5, -160, 0.5, -90)
+    KeyFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 18)
+    KeyFrame.BorderSizePixel = 0
+    KeyFrame.Active = true
+    KeyFrame.Draggable = true
+    KeyFrame.Parent = ScreenGui
+    Instance.new("UICorner", KeyFrame).CornerRadius = UDim.new(0, 10)
+
+    local TopBar = Instance.new("Frame")
+    TopBar.Size = UDim2.new(1, 0, 0, 2)
+    TopBar.BackgroundColor3 = Color3.fromRGB(200, 168, 75)
+    TopBar.Parent = KeyFrame
+
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, 0, 0, 40)
+    Title.BackgroundTransparency = 1
+    Title.Text = "🔑 ANTIZEPETO KEY SYSTEM"
+    Title.TextColor3 = Color3.fromRGB(200, 168, 75)
+    Title.TextSize = 14
+    Title.Font = Enum.Font.GothamBold
+    Title.Parent = KeyFrame
+
+    local KeyBox = Instance.new("TextBox")
+    KeyBox.Size = UDim2.new(0.9, 0, 0, 35)
+    KeyBox.Position = UDim2.new(0.05, 0, 0, 55)
+    KeyBox.BackgroundColor3 = Color3.fromRGB(8, 8, 14)
+    KeyBox.PlaceholderText = "Enter Key Here..."
+    KeyBox.Text = ""
+    KeyBox.TextColor3 = Color3.fromRGB(220, 210, 170)
+    KeyBox.TextSize = 12
+    KeyBox.Font = Enum.Font.Gotham
+    KeyBox.Parent = KeyFrame
+    Instance.new("UICorner", KeyBox).CornerRadius = UDim.new(0, 6)
+
+    local SubmitBtn = Instance.new("TextButton")
+    SubmitBtn.Size = UDim2.new(0.9, 0, 0, 35)
+    SubmitBtn.Position = UDim2.new(0.05, 0, 0, 100)
+    SubmitBtn.BackgroundColor3 = Color3.fromRGB(22, 18, 5)
+    SubmitBtn.Text = "VERIFY KEY"
+    SubmitBtn.TextColor3 = Color3.fromRGB(200, 168, 75)
+    SubmitBtn.TextSize = 12
+    SubmitBtn.Font = Enum.Font.GothamBold
+    SubmitBtn.Parent = KeyFrame
+    Instance.new("UICorner", SubmitBtn).CornerRadius = UDim.new(0, 7)
+
+    SubmitBtn.MouseButton1Click:Connect(function()
+        if KeyBox.Text == CorrectKey then
+            KeyVerified = true
+            ScreenGui:Destroy()
+            print("✅ Blackhole Key Verified!")
+            loadMainGUI()
+        else
+            SubmitBtn.Text = "❌ WRONG KEY"
+            SubmitBtn.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+            task.wait(1.5)
+            SubmitBtn.Text = "VERIFY KEY"
+            SubmitBtn.BackgroundColor3 = Color3.fromRGB(22, 18, 5)
+        end
+    end)
+end
+
+ShowKeySystem()
