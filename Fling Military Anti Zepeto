@@ -1,5 +1,4 @@
 -- 👑 Made by Johan | Blackhole GUI
--- Key: Military_backup_antizepeto
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -7,10 +6,7 @@ local LocalPlayer = Players.LocalPlayer
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
-local CorrectKey = "Military_backup_antizepeto"
-local KeyVerified = false
-
--- ==================== KEY SYSTEM ====================
+-- ==================== MAIN GUI ====================
 local function loadMainGUI()
     -- AntiSit
     local antiSitConnections = {}
@@ -416,74 +412,5 @@ local function loadMainGUI()
     end)
 end
 
--- ==================== START KEY SYSTEM ====================
-local function ShowKeySystem()
-    local ScreenGui = Instance.new("ScreenGui")
-    ScreenGui.Name = "BlackholeKeySystem"
-    ScreenGui.ResetOnSpawn = false
-    ScreenGui.Parent = LocalPlayer.PlayerGui
-
-    local KeyFrame = Instance.new("Frame")
-    KeyFrame.Size = UDim2.new(0, 320, 0, 180)
-    KeyFrame.Position = UDim2.new(0.5, -160, 0.5, -90)
-    KeyFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 18)
-    KeyFrame.BorderSizePixel = 0
-    KeyFrame.Active = true
-    KeyFrame.Draggable = true
-    KeyFrame.Parent = ScreenGui
-    Instance.new("UICorner", KeyFrame).CornerRadius = UDim.new(0, 10)
-
-    local TopBar = Instance.new("Frame")
-    TopBar.Size = UDim2.new(1, 0, 0, 2)
-    TopBar.BackgroundColor3 = Color3.fromRGB(200, 168, 75)
-    TopBar.Parent = KeyFrame
-
-    local Title = Instance.new("TextLabel")
-    Title.Size = UDim2.new(1, 0, 0, 40)
-    Title.BackgroundTransparency = 1
-    Title.Text = "🔑 ANTIZEPETO KEY SYSTEM"
-    Title.TextColor3 = Color3.fromRGB(200, 168, 75)
-    Title.TextSize = 14
-    Title.Font = Enum.Font.GothamBold
-    Title.Parent = KeyFrame
-
-    local KeyBox = Instance.new("TextBox")
-    KeyBox.Size = UDim2.new(0.9, 0, 0, 35)
-    KeyBox.Position = UDim2.new(0.05, 0, 0, 55)
-    KeyBox.BackgroundColor3 = Color3.fromRGB(8, 8, 14)
-    KeyBox.PlaceholderText = "Enter Key Here..."
-    KeyBox.Text = ""
-    KeyBox.TextColor3 = Color3.fromRGB(220, 210, 170)
-    KeyBox.TextSize = 12
-    KeyBox.Font = Enum.Font.Gotham
-    KeyBox.Parent = KeyFrame
-    Instance.new("UICorner", KeyBox).CornerRadius = UDim.new(0, 6)
-
-    local SubmitBtn = Instance.new("TextButton")
-    SubmitBtn.Size = UDim2.new(0.9, 0, 0, 35)
-    SubmitBtn.Position = UDim2.new(0.05, 0, 0, 100)
-    SubmitBtn.BackgroundColor3 = Color3.fromRGB(22, 18, 5)
-    SubmitBtn.Text = "VERIFY KEY"
-    SubmitBtn.TextColor3 = Color3.fromRGB(200, 168, 75)
-    SubmitBtn.TextSize = 12
-    SubmitBtn.Font = Enum.Font.GothamBold
-    SubmitBtn.Parent = KeyFrame
-    Instance.new("UICorner", SubmitBtn).CornerRadius = UDim.new(0, 7)
-
-    SubmitBtn.MouseButton1Click:Connect(function()
-        if KeyBox.Text == CorrectKey then
-            KeyVerified = true
-            ScreenGui:Destroy()
-            print("✅ Blackhole Key Verified!")
-            loadMainGUI()
-        else
-            SubmitBtn.Text = "❌ WRONG KEY"
-            SubmitBtn.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
-            task.wait(1.5)
-            SubmitBtn.Text = "VERIFY KEY"
-            SubmitBtn.BackgroundColor3 = Color3.fromRGB(22, 18, 5)
-        end
-    end)
-end
-
-ShowKeySystem()
+-- ==================== START ====================
+loadMainGUI()
